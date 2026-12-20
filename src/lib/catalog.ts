@@ -10,6 +10,13 @@ export const GENERIC_TOPICS: ReadonlySet<string> = new Set([
   "terminal-multiplexer",
   // Rex is scripted in Lua, so most plugins carry it.
   "lua",
+  // True of nearly every plugin, or about how it is built and released
+  // rather than what it does.
+  "macos",
+  "developer-tools",
+  "productivity",
+  "auto-release",
+  "ratatui",
 ]);
 
 /** Any topic with this in it names the maker of Rex: superlogical, superlogical-rex. */
