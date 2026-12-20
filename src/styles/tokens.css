@@ -1,0 +1,82 @@
+/* Every color and font the page uses. Components read these and nothing else. */
+:root {
+  color-scheme: dark;
+
+  --night: #0d0821;
+  --night-2: #1a1036;
+
+  /* the Rex gradient, from the crest down to the chin */
+  --sun: #ffd84a;
+  --ember: #ff8a3d;
+  --rose: #f2609e;
+  --violet: #b25cff;
+  --cyan: #4fd1f5;
+
+  /* The colors above in one sweep; it follows the light theme's deeper ones. */
+  --rex-gradient: linear-gradient(105deg, var(--sun) 0%, var(--ember) 28%, var(--rose) 52%, var(--violet) 76%, var(--cyan) 100%);
+
+  --ink: #f1ecff;
+  --muted: #b0a6cc;
+  --faint: #776c98;
+  --ok: #8df0b4;
+  --on-accent: #1b0f2e;
+  --chip-glass-edge: rgb(255 255 255 / 30%);
+  --chip-glass-tint: 0.8;
+  --lede-tag-tint: 0.3;
+
+  --glass: rgb(255 255 255 / 5.5%);
+  --glass-strong: rgb(255 255 255 / 8.5%);
+  --edge: rgb(255 255 255 / 11%);
+  --edge-hi: rgb(255 255 255 / 22%);
+  --halo: rgb(13 8 33 / 97%);
+  --halo-soft: rgb(13 8 33 / 75%);
+  --panel-top: rgb(255 255 255 / 9%);
+  --panel-bottom: rgb(255 255 255 / 3.5%);
+  --panel-shadow: rgb(10 6 40 / 90%);
+  --panel-inset: rgb(255 255 255 / 12%);
+  --head-bg: rgb(255 255 255 / 2.5%);
+  --chip-bg: rgb(255 255 255 / 5%);
+  --term-bg: rgb(13 8 33 / 60%);
+  --glow: rgb(242 96 158 / 35%);
+
+  --sans: "Instrument Sans", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, monospace;
+  --dots: "Doto", var(--mono);
+
+  --page-width: 1200px;
+}
+
+/* Light: the same Rex gradient, deepened so it holds up on a pale ground */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --night: #f7f4ff;
+  --night-2: #ece6fa;
+  --sun: #e3a600;
+  --ember: #f0741f;
+  --rose: #e0418a;
+  --violet: #9440f0;
+  --cyan: #1ba8d6;
+  --ink: #1b1235;
+  --muted: #574d78;
+  --faint: #857ca3;
+  --ok: #1e9e5a;
+
+  --glass: rgb(255 255 255 / 60%);
+  --glass-strong: rgb(255 255 255 / 85%);
+  --edge: rgb(40 20 90 / 11%);
+  --edge-hi: rgb(40 20 90 / 22%);
+  --halo: rgb(247 244 255 / 97%);
+  --halo-soft: rgb(247 244 255 / 75%);
+  --panel-top: rgb(255 255 255 / 85%);
+  --panel-bottom: rgb(255 255 255 / 60%);
+  --panel-shadow: rgb(80 50 160 / 22%);
+  --panel-inset: rgb(255 255 255 / 90%);
+  --head-bg: rgb(40 20 90 / 3%);
+  --chip-bg: rgb(40 20 90 / 6%);
+  --term-bg: rgb(255 255 255 / 70%);
+  --glow: rgb(224 65 138 / 18%);
+  --chip-glass-edge: rgb(255 255 255 / 70%);
+  --chip-glass-tint: 0.4;
+  --lede-tag-tint: 0.22;
+}

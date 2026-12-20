@@ -1,0 +1,2 @@
+# Repositories or owners to leave out of the index, one per line.
+# "owner" hides every repository of that owner; "owner/repo" hides one.

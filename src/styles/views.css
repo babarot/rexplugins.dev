@@ -1,0 +1,24 @@
+/*
+ * Which parts of the page each view shows (see views.ts). In the list view the
+ * guide sits under the list; #get-listed makes it a view of its own, with the
+ * list put away and a way back shown.
+ */
+:root[data-view="guide"] {
+  & .palette-wrap,
+  & .topics,
+  & .list-view {
+    display: none;
+  }
+}
+
+:root:not([data-view="guide"]) {
+  & .back {
+    display: none;
+  }
+
+  & .guide {
+    margin-top: 72px;
+    padding-top: 56px;
+    border-top: 1px solid var(--edge);
+  }
+}

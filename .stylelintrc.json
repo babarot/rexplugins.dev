@@ -1,0 +1,33 @@
+{
+  "extends": ["stylelint-config-standard"],
+  "rules": {
+    "selector-max-id": [
+      0,
+      {
+        "message": "Style with classes; ids are for scripts."
+      }
+    ],
+    "selector-max-specificity": "0,4,1",
+    "declaration-no-important": [
+      true,
+      {
+        "severity": "warning"
+      }
+    ],
+    "color-named": "never",
+    "property-no-vendor-prefix": [
+      true,
+      {
+        "ignoreProperties": ["box-orient", "line-clamp"]
+      }
+    ],
+    "value-no-vendor-prefix": [
+      true,
+      {
+        "ignoreValues": ["box"]
+      }
+    ],
+    "import-notation": "string",
+    "custom-property-empty-line-before": null
+  }
+}

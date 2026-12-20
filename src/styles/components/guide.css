@@ -1,0 +1,255 @@
+/* The get-listed guide: the steps on the left, the card preview on the right. */
+.guide {
+  display: grid;
+  align-items: start;
+  gap: 28px 56px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  max-width: 1040px;
+  margin: 0 auto;
+
+  & h2 {
+    margin: 0 0 12px;
+    font: 600 clamp(28px, 4vw, 38px)/1.15 var(--sans);
+    letter-spacing: -0.02em;
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  & code {
+    padding: 1px 6px;
+    border: 1px solid var(--edge);
+    border-radius: 6px;
+    background: var(--glass-strong);
+    color: var(--ink);
+    font: 500 0.92em var(--mono);
+  }
+
+  @media (width <= 760px) {
+    gap: 28px;
+    grid-template-columns: 1fr;
+  }
+}
+
+.guide-head {
+  grid-column: 1 / -1;
+}
+
+.guide-lede {
+  max-width: 36rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 18px -8px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font: 500 14px var(--sans);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--glass);
+    color: var(--ink);
+  }
+
+  & svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* the steps are a real sequence, so they are numbered */
+.steps {
+  display: grid;
+  gap: 30px;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+  list-style: none;
+
+  & > li {
+    display: grid;
+    column-gap: 16px;
+    counter-increment: step;
+    grid-template-columns: 32px minmax(0, 1fr);
+
+    &::before {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--edge-hi);
+      border-radius: 50%;
+      background: var(--glass);
+      color: var(--ember);
+      content: counter(step);
+      font: 500 13px var(--mono);
+      grid-row: 1 / span 3;
+    }
+  }
+
+  & h3 {
+    margin: 3px 0 6px;
+    font: 600 17px/1.35 var(--sans);
+  }
+
+  & p {
+    margin: 0 0 14px;
+    color: var(--muted);
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+
+/* a terminal block, with a card's head */
+.term {
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--term-bg);
+  font: 400 14px/1.7 var(--mono);
+  backdrop-filter: blur(16px);
+
+  :root[data-theme="light"] & {
+    border-color: rgb(255 255 255 / 90%);
+    background: linear-gradient(180deg, rgb(255 255 255 / 58%), rgb(255 255 255 / 28%));
+    box-shadow:
+      0 0 0 1px rgb(40 20 90 / 7%),
+      0 14px 34px -16px rgb(120 60 200 / 28%),
+      inset 0 1px 0 rgb(255 255 255 / 100%);
+    backdrop-filter: blur(14px) saturate(180%);
+  }
+
+  & .block-head {
+    color: var(--muted);
+  }
+
+  & pre {
+    margin: 0;
+    padding: 16px 18px;
+    color: var(--muted);
+    white-space: pre-wrap;
+  }
+
+  & .c {
+    color: var(--sun);
+  }
+
+  & .v {
+    color: var(--violet);
+  }
+
+  & .ok {
+    color: var(--ok);
+  }
+}
+
+.copy {
+  margin-left: auto;
+  padding: 2px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: 500 12px var(--sans);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--edge-hi);
+    color: var(--ink);
+  }
+}
+
+.preview {
+  position: sticky;
+  top: 24px;
+
+  & .block {
+    pointer-events: none;
+  }
+
+  @media (width <= 760px) {
+    position: static;
+  }
+}
+
+.preview-label {
+  margin: 0 0 10px;
+  color: var(--faint);
+  font-size: 14px;
+}
+
+.preview-form {
+  display: flex;
+  gap: 8px;
+
+  & input {
+    flex: 1;
+    min-width: 0;
+    padding: 9px 12px;
+    border: 1px solid var(--edge);
+    border-radius: 10px;
+    outline: 0;
+    background: var(--glass);
+    color: var(--ink);
+    font: 400 14px var(--mono);
+
+    &::placeholder {
+      color: var(--faint);
+    }
+
+    &:focus {
+      border-color: var(--edge-hi);
+    }
+  }
+
+  & button {
+    font: 500 14px var(--sans);
+    cursor: pointer;
+  }
+}
+
+.preview-status {
+  min-height: 1.5em;
+  margin: 10px 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+
+  &[data-tone="ok"] {
+    color: var(--ok);
+  }
+
+  &[data-tone="warn"] {
+    color: var(--ember);
+  }
+
+  & code {
+    font: 500 0.92em var(--mono);
+  }
+}
+
+.preview-note {
+  margin: 12px 0 0;
+  color: var(--faint);
+  font-size: 14px;
+}
+
+.fine {
+  margin: 8px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--edge);
+  color: var(--faint);
+  font-size: 14px;
+  grid-column: 1 / -1;
+}

@@ -1,0 +1,169 @@
+/* A plugin card. The terminal block in the guide shares its head. */
+.block {
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  background: var(--glass);
+  color: inherit;
+  text-decoration: none;
+  backdrop-filter: blur(16px);
+
+  &:hover {
+    border-color: var(--edge-hi);
+    background: var(--glass-strong);
+  }
+
+  /* Light glass: mostly clear, a bright rim and a soft tinted shadow, so the
+     color behind shows through instead of reading as a white card. */
+  :root[data-theme="light"] & {
+    border-color: rgb(255 255 255 / 90%);
+    background: linear-gradient(180deg, rgb(255 255 255 / 58%), rgb(255 255 255 / 28%));
+    box-shadow:
+      0 0 0 1px rgb(40 20 90 / 7%),
+      0 14px 34px -16px rgb(120 60 200 / 28%),
+      inset 0 1px 0 rgb(255 255 255 / 100%);
+    backdrop-filter: blur(14px) saturate(180%);
+
+    &:hover {
+      border-color: rgb(255 255 255 / 100%);
+      background: linear-gradient(180deg, rgb(255 255 255 / 75%), rgb(255 255 255 / 45%));
+    }
+  }
+}
+
+.block-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--edge);
+  background: var(--head-bg);
+  font: 500 13px var(--mono);
+
+  & .id {
+    overflow: hidden;
+    flex: 1;
+    min-width: 0;
+    color: var(--muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    & b {
+      color: var(--ink);
+      font-weight: 500;
+    }
+  }
+}
+
+.prompt {
+  color: var(--ember);
+}
+
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+
+  & svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.block-body {
+  display: flex;
+  flex: 1;
+  gap: 14px;
+  padding: 16px 16px 6px;
+}
+
+.avatar {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--night-2);
+
+  &.placeholder {
+    background: linear-gradient(145deg, var(--sun), var(--rose) 55%, var(--cyan));
+    opacity: 0.8;
+  }
+}
+
+.desc {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  opacity: 0.88;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+
+  &.empty {
+    color: var(--faint);
+    font-style: italic;
+  }
+}
+
+/* One line, always: the language and the date keep their width, and the tags
+   take what is left, dropping a whole tag that does not fit. */
+.block-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.lang,
+.updated {
+  flex: none;
+  white-space: nowrap;
+}
+
+.lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  & i {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--edge-hi);
+  }
+}
+
+/* Tags wrap, and the box is one tag high, so a tag that would start a second
+   line is hidden whole instead of squeezed. A lone tag too long for the line
+   is cut with an ellipsis. */
+.tags {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+  height: 20px;
+  overflow: hidden;
+
+  & span {
+    overflow: hidden;
+    max-width: 100%;
+    padding: 1px 8px;
+    border-radius: 999px;
+    line-height: 18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: var(--chip-bg);
+    color: var(--muted);
+    font-size: 12px;
+  }
+}

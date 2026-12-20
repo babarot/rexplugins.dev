@@ -1,0 +1,41 @@
+main {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 36px 28px 40px;
+}
+
+.grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+}
+
+/* what the list says when there is nothing to show */
+.state {
+  padding: 60px 20px;
+  color: var(--muted);
+  text-align: center;
+
+  & code {
+    color: var(--ink);
+    font-family: var(--mono);
+  }
+}
+
+/* Cards are drawn a page at a time; the rest wait behind this button, so the
+   guide and footer below stay within reach however long the list grows. */
+.more-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+}
+
+.more {
+  font: 500 14px var(--sans);
+  cursor: pointer;
+
+  & span {
+    margin-left: 6px;
+    color: var(--faint);
+  }
+}

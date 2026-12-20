@@ -1,0 +1,19 @@
+/*
+ * Layers settle which rule wins by intent rather than by selector weight or
+ * file order: a component never has to out-specify the base, and the view
+ * rules that hide and move whole parts of the page always win.
+ */
+@layer tokens, base, components, views, motion;
+
+@import "./tokens.css" layer(tokens);
+@import "./base.css" layer(base);
+@import "./components/header.css" layer(components);
+@import "./components/hero.css" layer(components);
+@import "./components/search.css" layer(components);
+@import "./components/tinted-glass.css" layer(components);
+@import "./components/card.css" layer(components);
+@import "./components/list.css" layer(components);
+@import "./components/guide.css" layer(components);
+@import "./components/footer.css" layer(components);
+@import "./views.css" layer(views);
+@import "./motion.css" layer(motion);

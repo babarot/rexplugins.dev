@@ -1,0 +1,73 @@
+/* Every animation on the page, so less motion is one rule away. */
+
+/* the wordmark fades in once */
+.wordmark {
+  animation: fade-in 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* cards leave and arrive together, a few milliseconds apart */
+.list-view {
+  & .block {
+    transition:
+      opacity 0.26s ease,
+      transform 0.26s ease;
+    transition-delay: calc(var(--i, 0) * 10ms);
+  }
+
+  &.leaving .block,
+  &.arriving .block {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+
+/* cards added by "Show more" fade in, a few milliseconds apart */
+.grid .block.fresh {
+  animation: card-in 0.35s ease both;
+  animation-delay: calc(var(--j, 0) * 12ms);
+}
+
+:root[data-view="guide"] .guide {
+  animation: guide-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.guide.leaving {
+  animation: guide-out 0.18s ease both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes guide-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes guide-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wordmark {
+    animation: none;
+  }
+}

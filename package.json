@@ -1,0 +1,43 @@
+{
+  "name": "rexplugins.dev",
+  "private": true,
+  "type": "module",
+  "description": "Every GitHub repository tagged rex-plugin, in one place.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "index": "node scripts/build-index.ts --out public/index.json",
+    "og": "scripts/in-playwright-container.sh node scripts/og-images.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check . && stylelint \"src/**/*.css\"",
+    "format": "biome check --write . && stylelint --fix \"src/**/*.css\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test --project=e2e",
+    "test:visual": "scripts/in-playwright-container.sh npx playwright test --project=visual",
+    "test:visual:update": "scripts/in-playwright-container.sh npx playwright test --project=visual --update-snapshots=all",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "stylelint": "18.2.0",
+    "stylelint-config-standard": "41.1.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/doto": "5.3.1",
+    "@fontsource/geist-mono": "5.3.1",
+    "@fontsource/instrument-sans": "5.3.1"
+  },
+  "allowScripts": {
+    "fsevents": false
+  }
+}

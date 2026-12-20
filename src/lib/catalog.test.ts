@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import { prepare, select, shownTopics, topTopics } from "./catalog.ts";
+import { plugin } from "./test-data.ts";
+
+const plugins = [
+  plugin({
+    name: "rex-git",
+    stars: 5,
+    topics: ["git", "lua"],
+    pushedAt: "2026-03-01T00:00:00Z",
+    createdAt: "2025-01-01T00:00:00Z",
+  }),
+  plugin({
+    owner: "bob",
+    name: "worktree",
+    description: "Git worktrees as tabs",
+    stars: 20,
+    topics: ["git"],
+    pushedAt: "2026-01-01T00:00:00Z",
+    createdAt: "2026-02-01T00:00:00Z",
+  }),
+  plugin({
+    name: "clipboard",
+    description: "Copy from panes",
+    stars: 1,
+    topics: ["clipboard", "lua"],
+    pushedAt: "2026-06-01T00:00:00Z",
+    createdAt: "2024-01-01T00:00:00Z",
+  }),
+];
+const entries = prepare(plugins);
+const ids = (list: { id: string }[]) => list.map((e) => e.id);
+
+describe("select", () => {
+  it("returns everything, most stars first, for an empty query", () => {
+    expect(ids(select(entries, { text: "", topic: null, sort: "stars" }))).toEqual([
+      "bob/worktree",
+      "alice/rex-git",
+      "alice/clipboard",
+    ]);
+  });
+
+  it("sorts by the last push and by creation", () => {
+    expect(ids(select(entries, { text: "", topic: null, sort: "pushed" }))[0]).toBe("alice/clipboard");
+    expect(ids(select(entries, { text: "", topic: null, sort: "created" }))[0]).toBe("bob/worktree");
+  });
+
+  it("matches every word, in any case, across name, description and topics", () => {
+    expect(ids(select(entries, { text: "GIT tabs", topic: null, sort: "stars" }))).toEqual(["bob/worktree"]);
+    expect(ids(select(entries, { text: "  lua  ", topic: null, sort: "stars" }))).toEqual([
+      "alice/rex-git",
+      "alice/clipboard",
+    ]);
+  });
+
+  it("keeps only the chosen topic", () => {
+    expect(ids(select(entries, { text: "", topic: "clipboard", sort: "stars" }))).toEqual(["alice/clipboard"]);
+  });
+
+  it("returns nothing when nothing matches", () => {
+    expect(select(entries, { text: "nope", topic: null, sort: "stars" })).toEqual([]);
+  });
+
+  it("leaves the entries it was given in their order", () => {
+    select(entries, { text: "", topic: null, sort: "pushed" });
+    expect(ids(entries)).toEqual(ids(plugins));
+  });
+});
+
+describe("topTopics", () => {
+  it("ranks topics by how many plugins have them, leaving out generic ones", () => {
+    const withGeneric = [...plugins, plugin({ topics: ["rex", "terminal", "git"] })];
+    expect(topTopics(withGeneric)).toEqual(["git", "clipboard"]);
+  });
+
+  it("stops at the limit", () => {
+    expect(topTopics(plugins, 1)).toEqual(["git"]);
+  });
+});
+
+describe("shownTopics", () => {
+  it("leaves out generic topics, lua among them", () => {
+    expect(shownTopics(plugin({ topics: ["rex", "lua", "terminal-multiplexer", "fzf"] }))).toEqual(["fzf"]);
+  });
+
+  it("leaves out any topic naming superlogical", () => {
+    expect(shownTopics(plugin({ topics: ["superlogical", "superlogical-rex", "git"] }))).toEqual(["git"]);
+  });
+
+  it("leaves out the plugin's own language, by name or alias", () => {
+    const go = { name: "Go", color: null };
+    expect(shownTopics(plugin({ language: go, topics: ["go", "golang", "tui"] }))).toEqual(["tui"]);
+    const python = { name: "Python", color: null };
+    expect(shownTopics(plugin({ language: python, topics: ["python", "python3", "cli"] }))).toEqual(["cli"]);
+  });
+
+  it("keeps a language topic when it is not the plugin's language", () => {
+    const shell = { name: "Shell", color: null };
+    expect(shownTopics(plugin({ language: shell, topics: ["python", "shell"] }))).toEqual(["python"]);
+    expect(shownTopics(plugin({ language: null, topics: ["python"] }))).toEqual(["python"]);
+  });
+});

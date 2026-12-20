@@ -1,0 +1,93 @@
+* {
+  box-sizing: border-box;
+}
+
+/* An element hidden with the attribute stays hidden, whatever display a
+   component gives it. */
+[hidden] {
+  /* stylelint-disable-next-line declaration-no-important -- the attribute must win over any display */
+  display: none !important;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(60rem 40rem at 90% 26rem, rgb(255 138 61 / 7%), transparent 70%),
+    radial-gradient(50rem 40rem at 5% 60rem, rgb(178 92 255 / 10%), transparent 70%),
+    radial-gradient(40rem 30rem at 50% 110rem, rgb(79 209 245 / 5%), transparent 70%),
+    var(--night);
+  background-attachment: fixed;
+  color: var(--ink);
+  font: 400 16px/1.55 var(--sans);
+
+  :root[data-theme="light"] & {
+    background:
+      radial-gradient(45rem 30rem at 88% 70%, rgb(240 116 31 / 13%), transparent 70%),
+      radial-gradient(40rem 32rem at 8% 55%, rgb(148 64 240 / 13%), transparent 70%),
+      radial-gradient(40rem 26rem at 50% 105%, rgb(27 168 214 / 12%), transparent 70%),
+      var(--night);
+    background-attachment: fixed;
+  }
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  border-radius: 6px;
+  outline: 2px solid var(--cyan);
+  outline-offset: 3px;
+}
+
+main,
+footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* a rounded glass control: the call to action, Preview, Show more */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--glass);
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+  backdrop-filter: blur(12px);
+
+  &:hover {
+    border-color: var(--edge-hi);
+  }
+
+  & svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+/* a group of controls, laid out by its component */
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* read by screen readers, not shown */
+.visually-hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,0 +1,85 @@
+/* The bar across the top: the brand at the left; at the right the call to
+   action, the one bordered control, then quiet icons, the theme switch last. */
+.bar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 22px 28px;
+
+  & nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+/* the mark: a dot-drawn dinosaur head in the Rex gradient */
+.brand-mark {
+  display: block;
+  flex: none;
+}
+
+/* On the guide the same button leads back to the plugins. Its label changes
+   once the guide is in place: the text fades and the pill eases to its new
+   width (see views.ts). */
+.cta {
+  overflow: hidden;
+  margin-right: 8px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    width 0.4s ease-in-out,
+    border-color 0.2s;
+}
+
+.cta-label {
+  display: inline-block;
+  transition: opacity 0.28s ease-in-out;
+
+  &.out {
+    opacity: 0;
+  }
+}
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--glass-strong);
+    color: var(--ink);
+  }
+
+  & svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+/* the theme switch shows the theme it switches to */
+:root[data-theme="light"] .theme-toggle .sun,
+:root:not([data-theme="light"]) .theme-toggle .moon {
+  display: none;
+}

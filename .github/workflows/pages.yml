@@ -1,0 +1,80 @@
+name: Pages
+
+# Rebuilds the plugin index from GitHub every half hour and publishes the site
+# when the listing changed. A push to main or a manual run always publishes.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+    # Monthly: keeps this workflow enabled (see the keepalive job).
+    - cron: "41 4 1 * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      deploy: ${{ steps.compare.outputs.changed == 'true' || github.event_name != 'schedule' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run index
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Against the index the site serves now: unchanged keeps its time, and
+      # a scheduled run then has nothing to publish. Before the first deploy
+      # there is no site, and the listing counts as changed.
+      - id: compare
+        run: |
+          site=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url 2>/dev/null || true)
+          node scripts/compare-index.ts --live "${site%/}/index.json"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - if: steps.compare.outputs.changed == 'true' || github.event_name != 'schedule'
+        run: npm run build
+      - if: steps.compare.outputs.changed == 'true' || github.event_name != 'schedule'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # GitHub turns off scheduled workflows in a public repository after 60 days
+  # without activity, and nothing is committed here on a schedule. Enabling the
+  # workflow through the API counts as activity, so once a month it does that.
+  keepalive:
+    if: github.event.schedule == '41 4 1 * *'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow enable pages.yml --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

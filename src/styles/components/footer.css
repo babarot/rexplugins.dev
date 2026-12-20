@@ -1,0 +1,26 @@
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 22px 28px 40px;
+  border-top: 1px solid var(--edge);
+  color: var(--faint);
+  font-size: 14px;
+}
+
+/* the site's own repository: there for whoever looks, in the footer's quiet color */
+.source {
+  margin-left: 6px;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--edge-hi);
+  text-underline-offset: 3px;
+
+  &:hover {
+    color: var(--muted);
+    text-decoration-color: currentcolor;
+  }
+}
