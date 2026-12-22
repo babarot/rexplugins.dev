@@ -19,8 +19,13 @@ export const GENERIC_TOPICS: ReadonlySet<string> = new Set([
   "ratatui",
 ]);
 
-/** Any topic with this in it names the maker of Rex: superlogical, superlogical-rex. */
-const GENERIC_PART = "superlogical";
+/**
+ * Any topic with one of these in it is left out too: the maker of Rex
+ * (superlogical, superlogical-rex), and Herdr, another multiplexer some
+ * plugins also support (herdr-plugin, herdr-mod), which says nothing of what
+ * a plugin does in Rex.
+ */
+const GENERIC_PARTS: readonly string[] = ["superlogical", "herdr"];
 
 /** Topics that name a language other than by its GitHub name in lower case. */
 const LANGUAGE_ALIASES: Readonly<Record<string, readonly string[]>> = {
@@ -44,7 +49,9 @@ function languageTopics(language: Language | null): string[] {
  */
 export function shownTopics(p: Pick<Plugin, "topics" | "language">): string[] {
   const language = languageTopics(p.language);
-  return p.topics.filter((t) => !GENERIC_TOPICS.has(t) && !t.includes(GENERIC_PART) && !language.includes(t));
+  return p.topics.filter(
+    (t) => !GENERIC_TOPICS.has(t) && !GENERIC_PARTS.some((part) => t.includes(part)) && !language.includes(t),
+  );
 }
 
 /** Cards drawn at a time. 48 fills rows of both 2 and 3 cards. */

@@ -87,6 +87,10 @@ describe("shownTopics", () => {
     expect(shownTopics(plugin({ topics: ["superlogical", "superlogical-rex", "git"] }))).toEqual(["git"]);
   });
 
+  it("leaves out any topic naming herdr", () => {
+    expect(shownTopics(plugin({ topics: ["herdr", "herdr-plugin", "git"] }))).toEqual(["git"]);
+  });
+
   it("leaves out the plugin's own language, by name or alias", () => {
     const go = { name: "Go", color: null };
     expect(shownTopics(plugin({ language: go, topics: ["go", "golang", "tui"] }))).toEqual(["tui"]);
