@@ -1,31 +1,14 @@
+import { HIDDEN_TOPIC_LABELS } from "./hidden-topic-labels.ts";
 import type { Language, Plugin } from "./types.ts";
 
-/** Topics too broad to tell plugins apart: left off cards and the filters. */
-export const GENERIC_TOPICS: ReadonlySet<string> = new Set([
-  "rex",
-  "rex-terminal",
-  "rex-plugin",
-  "terminal",
-  "plugin",
-  "terminal-multiplexer",
-  // Rex is scripted in Lua, so most plugins carry it.
-  "lua",
-  // True of nearly every plugin, or about how it is built and released
-  // rather than what it does.
-  "macos",
-  "developer-tools",
-  "productivity",
-  "auto-release",
-  "ratatui",
-]);
-
 /**
- * Any topic with one of these in it is left out too: the maker of Rex
- * (superlogical, superlogical-rex), and Herdr, another multiplexer some
- * plugins also support (herdr-plugin, herdr-mod), which says nothing of what
- * a plugin does in Rex.
+ * Whether a topic matches one of the patterns, where "*" stands for any
+ * characters. Topics hold only letters, digits and hyphens, so nothing else in
+ * a pattern needs escaping.
  */
-const GENERIC_PARTS: readonly string[] = ["superlogical", "herdr"];
+export function matchesTopic(topic: string, patterns: readonly string[]): boolean {
+  return patterns.some((pattern) => new RegExp(`^${pattern.replaceAll("*", ".*")}$`).test(topic));
+}
 
 /** Topics that name a language other than by its GitHub name in lower case. */
 const LANGUAGE_ALIASES: Readonly<Record<string, readonly string[]>> = {
@@ -44,14 +27,13 @@ function languageTopics(language: Language | null): string[] {
 }
 
 /**
- * The topics worth showing for a plugin: without the generic ones, and
- * without its language, which the card already shows beside them.
+ * The topics worth showing for a plugin: without those in
+ * HIDDEN_TOPIC_LABELS, and without its language, which the card already shows
+ * beside them. The plugin itself is listed either way.
  */
 export function shownTopics(p: Pick<Plugin, "topics" | "language">): string[] {
   const language = languageTopics(p.language);
-  return p.topics.filter(
-    (t) => !GENERIC_TOPICS.has(t) && !GENERIC_PARTS.some((part) => t.includes(part)) && !language.includes(t),
-  );
+  return p.topics.filter((t) => !matchesTopic(t, HIDDEN_TOPIC_LABELS) && !language.includes(t));
 }
 
 /** Cards drawn at a time. 48 fills rows of both 2 and 3 cards. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { prepare, select, shownTopics, topTopics } from "./catalog.ts";
+import { matchesTopic, prepare, select, shownTopics, topTopics } from "./catalog.ts";
 import { plugin } from "./test-data.ts";
 
 const plugins = [
@@ -78,6 +78,20 @@ describe("topTopics", () => {
   });
 });
 
+describe("matchesTopic", () => {
+  it("matches a pattern without * only as a whole", () => {
+    expect(matchesTopic("rex", ["rex"])).toBe(true);
+    expect(matchesTopic("rex-theme", ["rex"])).toBe(false);
+    expect(matchesTopic("my-rex", ["rex"])).toBe(false);
+  });
+
+  it("takes * as any characters, or none", () => {
+    for (const t of ["herdr", "herdr-plugin", "my-herdr"]) expect(matchesTopic(t, ["*herdr*"])).toBe(true);
+    expect(matchesTopic("herdr-plugin", ["herdr-*"])).toBe(true);
+    expect(matchesTopic("my-herdr-plugin", ["herdr-*"])).toBe(false);
+  });
+});
+
 describe("shownTopics", () => {
   it("leaves out generic topics, lua among them", () => {
     expect(shownTopics(plugin({ topics: ["rex", "lua", "terminal-multiplexer", "fzf"] }))).toEqual(["fzf"]);
@@ -89,6 +103,12 @@ describe("shownTopics", () => {
 
   it("leaves out any topic naming herdr", () => {
     expect(shownTopics(plugin({ topics: ["herdr", "herdr-plugin", "git"] }))).toEqual(["git"]);
+  });
+
+  it("hides the label only: the plugin is still listed and found by the topic", () => {
+    const listed = prepare([plugin({ id: "carol/both", topics: ["herdr-plugin"] })]);
+    expect(ids(select(listed, { text: "", topic: null, sort: "stars" }))).toEqual(["carol/both"]);
+    expect(ids(select(listed, { text: "herdr", topic: null, sort: "stars" }))).toEqual(["carol/both"]);
   });
 
   it("leaves out the plugin's own language, by name or alias", () => {

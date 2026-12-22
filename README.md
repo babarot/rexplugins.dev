@@ -37,6 +37,10 @@ npm run dev          # http://localhost:5173
 
 Run `npm run check` before pushing: it runs lint, type check, unit tests and build, as CI does. See `package.json` for the other scripts.
 
+## Hiding a topic's label
+
+Topics that do not help tell plugins apart are kept off the cards and the filters. To add one, put it in `src/lib/hidden-topic-labels.ts`; `*` works as a wildcard, as in `"*herdr*"`. Only the label is hidden: plugins with the topic stay listed, and search still finds them by it.
+
 ## Removing a plugin
 
 Its owner can remove the topic. To leave a repository or an owner out regardless, add it to `blocklist.txt`.
