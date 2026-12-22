@@ -6,6 +6,18 @@ import { $, reducedMotion } from "./dom.ts";
 
 type Rgb = [number, number, number];
 
+/**
+ * How fast the chains drift: 0.5 is half as fast, 2 twice, 0 still.
+ * ?speed=0.5 in the URL overrides it, for trying another one.
+ */
+const SPEED = 1;
+/** How far the drift moves on in a second at speed 1. */
+const DRIFT_PER_SECOND = 0.96;
+/** How much of a surge is left after a second. */
+const SURGE_LEFT_PER_SECOND = 0.086;
+/** The longest step between frames, in seconds, so a return to the tab doesn't jump. */
+const MAX_STEP = 0.1;
+
 /** Glyphs from faint to dense. */
 const RAMP = " .·-=+≡◦○●";
 /**
@@ -23,24 +35,33 @@ const PALETTE_VARS = ["--sun", "--ember", "--rose", "--violet", "--cyan"];
 
 const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
 
+/** The speed asked for in a URL's query, or the default when there is none or it is not a number from 0 up. */
+export function speedFrom(search: string, fallback: number = SPEED): number {
+  const asked = Number.parseFloat(new URLSearchParams(search).get("speed") ?? "");
+  return Number.isFinite(asked) && asked >= 0 ? asked : fallback;
+}
+
 export class Strand {
   readonly #canvas: HTMLCanvasElement;
   readonly #ctx: CanvasRenderingContext2D;
   readonly #hero: HTMLElement;
+  readonly #speed: number;
   #cell = 14;
   #cols = 0;
   #rows = 0;
   #t = 0;
   #energy = 1.4;
   #frame = 0;
+  #last = 0;
   #palette: Rgb[] = [];
 
-  constructor(canvas: HTMLCanvasElement, hero: HTMLElement) {
+  constructor(canvas: HTMLCanvasElement, hero: HTMLElement, speed: number) {
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("canvas 2d context unavailable");
     this.#canvas = canvas;
     this.#ctx = ctx;
     this.#hero = hero;
+    this.#speed = speed;
   }
 
   start(): void {
@@ -55,7 +76,7 @@ export class Strand {
       this.#draw();
     });
     if (reducedMotion()) this.#draw();
-    else this.#loop();
+    else requestAnimationFrame(this.#loop);
   }
 
   /** Picks up the colors of a new theme. */
@@ -135,10 +156,13 @@ export class Strand {
     }
   }
 
-  #loop = (): void => {
+  /** Moves on by the time passed, not by frame, so every refresh rate drifts alike. */
+  #loop = (now: number): void => {
+    const step = Math.min(MAX_STEP, Math.max(0, (now - (this.#last || now)) / 1000));
+    this.#last = now;
     if (!document.hidden) {
-      this.#t += 0.016;
-      this.#energy = lerp(this.#energy, 1, 0.04);
+      this.#t += step * DRIFT_PER_SECOND * this.#speed;
+      this.#energy = lerp(this.#energy, 1, 1 - SURGE_LEFT_PER_SECOND ** step);
       if (++this.#frame % 2 === 0) this.#draw();
     }
     requestAnimationFrame(this.#loop);
@@ -146,5 +170,5 @@ export class Strand {
 }
 
 export function createStrand(): Strand {
-  return new Strand($<HTMLCanvasElement>(".strand"), $(".hero"));
+  return new Strand($<HTMLCanvasElement>(".strand"), $(".hero"), speedFrom(location.search));
 }
