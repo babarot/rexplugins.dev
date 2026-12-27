@@ -27,9 +27,10 @@ export function setupList({ onType }: { onType: () => void }): PluginList {
   const more = $<HTMLButtonElement>("#more");
   const moreWrap = $("#more-wrap");
   const topicsEl = $("#topics");
+  const order = $("#order");
 
   let entries: Entry[] = [];
-  const query: Query = { text: "", topic: null, sort: "stars" };
+  const query: Query = { text: "", topic: null, sort: "momentum" };
   let matches: Entry[] = [];
   let shown = 0;
 
@@ -84,8 +85,11 @@ export function setupList({ onType }: { onType: () => void }): PluginList {
   const sortButtons = $$<HTMLButtonElement>(".sorts button");
   for (const button of sortButtons) {
     button.addEventListener("click", () => {
-      query.sort = button.dataset.sort as SortKey;
-      for (const b of sortButtons) b.setAttribute("aria-pressed", String(b === button));
+      // Pressing the chosen one again goes back to the default order.
+      const sort = button.dataset.sort as SortKey;
+      query.sort = query.sort === sort ? "momentum" : sort;
+      for (const b of sortButtons) b.setAttribute("aria-pressed", String(b.dataset.sort === query.sort));
+      order.hidden = query.sort !== "momentum";
       render();
     });
   }

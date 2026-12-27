@@ -39,11 +39,13 @@ export function shownTopics(p: Pick<Plugin, "topics" | "language">): string[] {
 /** Cards drawn at a time. 48 fills rows of both 2 and 3 cards. */
 export const PAGE_SIZE = 48;
 
-export type SortKey = "stars" | "pushed" | "created";
+/** "momentum" is the order without a sort chosen. */
+export type SortKey = "momentum" | "stars" | "pushed" | "created";
 
 /** A plugin with what search and sort compare worked out once, up front. */
 export interface Entry extends Plugin {
   haystack: string;
+  momentum: number;
   pushedTs: number;
   createdTs: number;
 }
@@ -54,31 +56,47 @@ export interface Query {
   sort: SortKey;
 }
 
+/** Evens out small and large repositories; raise it to make a small one's first stars count for less. */
+const MOMENTUM_BASE = 10;
+
+/**
+ * How fast a plugin is growing for its size. Without the division, a large
+ * repository that is about much more than Rex would always come first.
+ */
+export function momentum(p: Pick<Plugin, "stars" | "recentStars">): number {
+  return (p.recentStars ?? 0) / Math.sqrt(p.stars + MOMENTUM_BASE);
+}
+
 export function prepare(plugins: readonly Plugin[]): Entry[] {
   return plugins.map((p) => ({
     ...p,
     haystack: `${p.id} ${p.description} ${p.topics.join(" ")}`.toLowerCase(),
+    momentum: momentum(p),
     pushedTs: Date.parse(p.pushedAt),
     createdTs: Date.parse(p.createdAt),
   }));
 }
 
-const SORT_VALUE: Record<SortKey, (e: Entry) => number> = {
-  stars: (e) => e.stars,
-  pushed: (e) => e.pushedTs,
-  created: (e) => e.createdTs,
+type Compare = (a: Entry, b: Entry) => number;
+
+const ORDER: Record<SortKey, Compare> = {
+  // Most plugins gain no star in a week, so what was worked on last comes next.
+  momentum: (a, b) =>
+    b.momentum - a.momentum || b.pushedTs - a.pushedTs || b.createdTs - a.createdTs || a.id.localeCompare(b.id),
+  stars: (a, b) => b.stars - a.stars,
+  pushed: (a, b) => b.pushedTs - a.pushedTs,
+  created: (a, b) => b.createdTs - a.createdTs,
 };
 
 /**
- * The entries that match every word of the query and the topic, largest first
- * by the sort key. Ties keep the index's own order.
+ * The entries that match every word of the query and the topic, in the order
+ * asked for. Ties keep the index's own order.
  */
 export function select(entries: readonly Entry[], { text, topic, sort }: Query): Entry[] {
   const words = text.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const value = SORT_VALUE[sort];
   return entries
     .filter((e) => (topic === null || e.topics.includes(topic)) && words.every((w) => e.haystack.includes(w)))
-    .sort((a, b) => value(b) - value(a));
+    .sort(ORDER[sort]);
 }
 
 /** The most common specific topics across all plugins, for the filters. */

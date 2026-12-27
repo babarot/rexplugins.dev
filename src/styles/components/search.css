@@ -115,10 +115,19 @@
   }
 }
 
-.count {
-  padding-right: 8px;
-  color: var(--faint);
+.status {
+  display: flex;
+  gap: 12px;
+  padding-inline: 8px;
   font-size: 14px;
+}
+
+.order {
+  color: var(--muted);
+}
+
+.count {
+  color: var(--faint);
 
   @media (width <= 760px) {
     display: none;

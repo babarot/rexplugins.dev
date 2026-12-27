@@ -12,9 +12,9 @@ const TITLE = "Rex plugins";
 const SUMMARY =
   "Every GitHub repository tagged rex-plugin, in one place. Rex is a terminal multiplexer by Superlogical; it has no plugin system of its own, so each plugin's README says how to use it.";
 
-/** The cards the page opens with, most stars first, as the script would draw them. */
+/** The cards the page opens with, in its default order, as the script would draw them. */
 export function prerenderGrid(index: PluginIndex, now: number): string {
-  const first = select(prepare(index.plugins), { text: "", topic: null, sort: "stars" }).slice(0, PAGE_SIZE);
+  const first = select(prepare(index.plugins), { text: "", topic: null, sort: "momentum" }).slice(0, PAGE_SIZE);
   return first.map((p, i) => renderCard(p, i, now)).join("");
 }
 
@@ -71,7 +71,7 @@ export function llmsTxt(index: PluginIndex): string {
 
 /** The site and its list as schema.org data, ready for a script tag. */
 export function jsonLd(index: PluginIndex): string {
-  const plugins = select(prepare(index.plugins), { text: "", topic: null, sort: "stars" });
+  const plugins = select(prepare(index.plugins), { text: "", topic: null, sort: "momentum" });
   const data = {
     "@context": "https://schema.org",
     "@graph": [

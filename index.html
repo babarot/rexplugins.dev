@@ -68,11 +68,14 @@
     </label>
     <div class="controls">
       <fieldset class="sorts" aria-label="Sort">
-        <button type="button" data-sort="stars" aria-pressed="true">Popular</button>
+        <button type="button" data-sort="stars" aria-pressed="false">Popular</button>
         <button type="button" data-sort="pushed" aria-pressed="false">Recently updated</button>
         <button type="button" data-sort="created" aria-pressed="false">New</button>
       </fieldset>
-      <span class="count" id="count" aria-live="polite"></span>
+      <div class="status">
+        <span class="order" id="order">Trending this week</span>
+        <span class="count" id="count" aria-live="polite"></span>
+      </div>
     </div>
   </search>
   </div>

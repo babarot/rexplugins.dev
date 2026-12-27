@@ -23,7 +23,7 @@ Rex has no plugin system of its own, so there is nothing to install from here: e
 
 Every half hour, a workflow (`.github/workflows/pages.yml`) searches GitHub for repositories with the topic, leaves out forks, archived repositories and anything in `blocklist.txt`, and writes `index.json`. If the list changed, the site is rebuilt and published to GitHub Pages; a push to `main` or a manual run always publishes. The page loads `index.json` once; search, filters and sorting all run in the browser.
 
-GitHub does not give out when a repository got its stars, so another workflow (`.github/workflows/record.yml`) records the star counts once a day, one file a day under `stars/` on the [`data`](https://github.com/babarot/rexplugins.dev/tree/data) branch. From the last seven days of them, `index.json` gets each plugin's `recentStars`: the stars it gained, newer ones counting for more. A day that is not recorded cannot be filled in later, so do not delete that branch.
+GitHub does not give out when a repository got its stars, so another workflow (`.github/workflows/record.yml`) records the star counts once a day, one file a day under `stars/` on the [`data`](https://github.com/babarot/rexplugins.dev/tree/data) branch. From the last seven days of them, `index.json` gets each plugin's `recentStars`: the stars it gained, newer ones counting for more. Divided by the square root of its stars plus 10, that is the order the page opens with. A day that is not recorded cannot be filled in later, so do not delete that branch.
 
 For readers that do not run JavaScript, such as AI agents, the site also serves the list as [`plugins.md`](https://rexplugins.dev/plugins.md) and [`llms.txt`](https://rexplugins.dev/llms.txt).
 

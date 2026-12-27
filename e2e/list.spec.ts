@@ -17,7 +17,7 @@ test.describe("plugin list", () => {
 
   test("links each card to its repository", async ({ staged: page }) => {
     const first = page.locator("#grid .block").first();
-    await expect(first).toHaveAttribute("href", "https://github.com/alice/rex-plugin-01");
+    await expect(first).toHaveAttribute("href", "https://github.com/bob/rex-plugin-50");
     await expect(first).toHaveAttribute("target", "_blank");
   });
 
@@ -65,6 +65,26 @@ test.describe("plugin list", () => {
     await topic.click();
     await expect(topic).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator("#grid .block")).toHaveCount(48);
+  });
+
+  test("opens with what is trending, and a second click on a sort goes back to it", async ({ staged: page }) => {
+    const sorts = page.getByRole("group", { name: "Sort" });
+    const label = page.getByText("Trending this week");
+    const shownIds = page.locator("#grid .block .id");
+    // The plugins that gained stars, smallest first, then the last updated.
+    const trending = [50, 41, 32, 23, 14, 5, 8].map((n) => new RegExp(`rex-plugin-${String(n).padStart(2, "0")}$`));
+    const expectTrending = async () => {
+      await expect(sorts.locator('[aria-pressed="true"]')).toHaveCount(0);
+      await expect(label).toBeVisible();
+      for (const [i, id] of trending.entries()) await expect(shownIds.nth(i)).toHaveText(id);
+    };
+    await expectTrending();
+    const popular = sorts.getByRole("button", { name: "Popular" });
+    await popular.click();
+    await expect(label).toBeHidden();
+    await expect(shownIds.first()).toHaveText(/rex-plugin-01$/);
+    await popular.click();
+    await expectTrending();
   });
 
   test("sorts by stars, last update and creation", async ({ staged: page }) => {
@@ -115,7 +135,7 @@ test("keeps a card's footer on one line, hiding a tag that does not fit", async 
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto("/");
 
-  const card = page.locator("#grid .block").first();
+  const card = page.locator("#grid .block", { hasText: first.name });
   const foot = card.locator(".block-foot");
   const date = await foot.locator(".updated").boundingBox();
   const tags = card.locator(".tags span");

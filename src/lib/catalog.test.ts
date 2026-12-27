@@ -45,6 +45,20 @@ describe("select", () => {
     expect(ids(select(entries, { text: "", topic: null, sort: "created" }))[0]).toBe("bob/worktree");
   });
 
+  it("puts the fastest growing for their size first, then the last worked on", () => {
+    const grown = prepare([
+      plugin({ name: "huge", stars: 31_139, recentStars: 9.43 }),
+      plugin({ name: "small", stars: 16, recentStars: 1 }),
+      plugin({ name: "lost", stars: 50, recentStars: 0, pushedAt: "2026-02-01T00:00:00Z" }),
+      plugin({ name: "unknown", stars: 0, recentStars: null, pushedAt: "2026-03-01T00:00:00Z" }),
+      plugin({ name: "b-twin" }),
+      plugin({ name: "a-twin" }),
+      plugin({ name: "newer", createdAt: "2026-01-02T00:00:00Z" }),
+    ]);
+    const names = select(grown, { text: "", topic: null, sort: "momentum" }).map((e) => e.name);
+    expect(names).toEqual(["small", "huge", "unknown", "lost", "newer", "a-twin", "b-twin"]);
+  });
+
   it("matches every word, in any case, across name, description and topics", () => {
     expect(ids(select(entries, { text: "GIT tabs", topic: null, sort: "stars" }))).toEqual(["bob/worktree"]);
     expect(ids(select(entries, { text: "  lua  ", topic: null, sort: "stars" }))).toEqual([

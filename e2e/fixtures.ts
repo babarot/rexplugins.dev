@@ -27,12 +27,12 @@ export function fixtureIndex(count = 52): PluginIndex {
       url: `https://github.com/${owner}/${name}`,
       homepage: null,
       stars: (count - i) * 3,
-      recentStars: null,
+      recentStars: i % 9 === 4 ? 3 : 0,
       forks: 0,
       language: LANGUAGES[i % LANGUAGES.length] ?? null,
       license: "MIT",
       topics: [TOPICS[i % TOPICS.length] ?? "git", TOPICS[(i * 3 + 1) % TOPICS.length] ?? "lua"],
-      // Offsets chosen so stars, last update and creation each put a different plugin first.
+      // Offsets chosen so momentum, stars, last update and creation each put a different plugin first.
       createdAt: new Date(NOW.getTime() - ((i * 7 + 30) % count) * day).toISOString(),
       pushedAt: new Date(NOW.getTime() - ((i * 5 + 17) % count) * day).toISOString(),
     };

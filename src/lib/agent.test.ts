@@ -9,13 +9,13 @@ function index(plugins = [plugin()]): PluginIndex {
 }
 
 const few = index([
-  plugin({ name: "rex-low", stars: 1, topics: ["lua", "git"] }),
+  plugin({ name: "rex-low", stars: 1, recentStars: 1, topics: ["lua", "git"] }),
   plugin({ name: "rex-high", stars: 9, description: "Two\nlines", language: null, topics: [] }),
 ]);
 
 describe("prerenderGrid", () => {
-  it("draws the first page, most stars first", () => {
-    const many = index(Array.from({ length: PAGE_SIZE + 5 }, (_, i) => plugin({ name: `rex-${i}`, stars: i })));
+  it("draws the first page, fastest growing first", () => {
+    const many = index(Array.from({ length: PAGE_SIZE + 5 }, (_, i) => plugin({ name: `rex-${i}`, recentStars: i })));
     const html = prerenderGrid(many, Date.parse(many.generatedAt));
     expect(html.match(/class="block"/g)).toHaveLength(PAGE_SIZE);
     const top = `<b>rex-${PAGE_SIZE + 4}</b>`;
@@ -51,12 +51,12 @@ describe("llmsTxt", () => {
 });
 
 describe("jsonLd", () => {
-  it("describes the site and lists the plugins in order", () => {
+  it("describes the site and lists the plugins, fastest growing first", () => {
     const data = JSON.parse(jsonLd(few));
     const list = data["@graph"][1];
     expect(list.numberOfItems).toBe(2);
-    expect(list.itemListElement.map((e: { item: { name: string } }) => e.item.name)).toEqual(["rex-high", "rex-low"]);
-    expect(list.itemListElement[0].item).not.toHaveProperty("programmingLanguage");
+    expect(list.itemListElement.map((e: { item: { name: string } }) => e.item.name)).toEqual(["rex-low", "rex-high"]);
+    expect(list.itemListElement[1].item).not.toHaveProperty("programmingLanguage");
   });
 
   it("cannot close the script tag it goes in", () => {
