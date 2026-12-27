@@ -88,6 +88,22 @@
   gap: 12px;
   padding: 10px 12px;
   border-top: 1px solid var(--edge);
+
+  /* One line that scrolls sideways. The right edge fades to say there is more,
+     except for the border, which the first mask layer keeps whole. */
+  @media (width <= 760px) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+    mask:
+      linear-gradient(#000 0 0) top / 100% 1px no-repeat,
+      linear-gradient(to right, #000 calc(100% - 24px), transparent);
+
+    & > * {
+      flex-shrink: 0;
+    }
+  }
 }
 
 .sorts {

@@ -119,6 +119,23 @@ test.describe("plugin list", () => {
   });
 });
 
+test("keeps the sorts on one line on a phone, with the rest a scroll away", async ({ page }) => {
+  await stagePage(page);
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/");
+  const popular = await page.getByRole("button", { name: "Popular" }).boundingBox();
+  const label = page.getByText("Trending this week");
+  const box = await label.boundingBox();
+  if (!popular || !box) throw new Error("the sorts are not laid out");
+  expect(box.y).toBeGreaterThan(popular.y);
+  expect(box.y + box.height).toBeLessThan(popular.y + popular.height);
+  await expect(label).not.toBeInViewport({ ratio: 1 });
+  await label.scrollIntoViewIfNeeded();
+  await expect(label).toBeInViewport({ ratio: 1 });
+  // The page itself does not scroll sideways.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
 test("says so when the index cannot be loaded", async ({ page }) => {
   await stagePage(page, null);
   await page.goto("/");
