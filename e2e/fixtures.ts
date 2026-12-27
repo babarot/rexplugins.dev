@@ -27,6 +27,7 @@ export function fixtureIndex(count = 52): PluginIndex {
       url: `https://github.com/${owner}/${name}`,
       homepage: null,
       stars: (count - i) * 3,
+      recentStars: null,
       forks: 0,
       language: LANGUAGES[i % LANGUAGES.length] ?? null,
       license: "MIT",

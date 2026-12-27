@@ -3,15 +3,17 @@ import { plugin } from "../../src/lib/test-data.ts";
 import {
   buildIndex,
   carryOver,
+  listed,
   parseBlocklist,
   type RepoNode,
-  selectPlugins,
   splitRange,
   toPlugin,
+  toPlugins,
 } from "./plugins.ts";
 
 function node(overrides: Partial<RepoNode> = {}): RepoNode {
   return {
+    id: "R_1",
     nameWithOwner: "alice/rex-thing",
     name: "rex-thing",
     owner: { login: "alice", avatarUrl: "https://avatars.githubusercontent.com/u/1?v=4" },
@@ -40,7 +42,7 @@ describe("parseBlocklist", () => {
 
 describe("toPlugin", () => {
   it("maps a search result to an index entry, dropping the rex-plugin topic", () => {
-    expect(toPlugin(node())).toEqual({
+    expect(toPlugin(node(), 0.5)).toEqual({
       id: "alice/rex-thing",
       name: "rex-thing",
       owner: "alice",
@@ -49,6 +51,7 @@ describe("toPlugin", () => {
       url: "https://github.com/alice/rex-thing",
       homepage: null,
       stars: 1,
+      recentStars: 0.5,
       forks: 0,
       language: { name: "Lua", color: "#000080" },
       license: "MIT",
@@ -59,16 +62,16 @@ describe("toPlugin", () => {
   });
 
   it("leaves out licenses GitHub could not name", () => {
-    expect(toPlugin(node({ licenseInfo: { spdxId: "NOASSERTION" } })).license).toBeNull();
-    expect(toPlugin(node({ licenseInfo: null })).license).toBeNull();
+    expect(toPlugin(node({ licenseInfo: { spdxId: "NOASSERTION" } }), null).license).toBeNull();
+    expect(toPlugin(node({ licenseInfo: null }), null).license).toBeNull();
   });
 
   it("treats a missing description as empty", () => {
-    expect(toPlugin(node({ description: null })).description).toBe("");
+    expect(toPlugin(node({ description: null }), null).description).toBe("");
   });
 });
 
-describe("selectPlugins", () => {
+describe("listed and toPlugins", () => {
   it("keeps each repository once, sorted by stars and then name", () => {
     const nodes = [
       node({ nameWithOwner: "b/one", stargazerCount: 1 }),
@@ -76,7 +79,7 @@ describe("selectPlugins", () => {
       node({ nameWithOwner: "c/three", stargazerCount: 9 }),
       node({ nameWithOwner: "C/Three", stargazerCount: 9 }),
     ];
-    expect(selectPlugins(nodes, new Set()).map((p) => p.id)).toEqual(["c/three", "a/two", "b/one"]);
+    expect(toPlugins(listed(nodes, new Set()), () => null).map((p) => p.id)).toEqual(["c/three", "a/two", "b/one"]);
   });
 
   it("leaves out forks, archived repositories and blocked ones", () => {
@@ -88,13 +91,13 @@ describe("selectPlugins", () => {
       node({ nameWithOwner: "a/kept" }),
     ];
     const blocked = new Set(["spam", "a/blocked"]);
-    expect(selectPlugins(nodes, blocked).map((p) => p.id)).toEqual(["a/kept"]);
+    expect(listed(nodes, blocked).map((r) => r.nameWithOwner)).toEqual(["a/kept"]);
   });
 });
 
 describe("buildIndex", () => {
   it("records the topic, the time and the count", () => {
-    const index = buildIndex([toPlugin(node())], new Date("2026-12-20T00:00:00Z"));
+    const index = buildIndex([toPlugin(node(), null)], new Date("2026-12-20T00:00:00Z"));
     expect(index).toMatchObject({ topic: "rex-plugin", generatedAt: "2026-12-20T00:00:00.000Z", count: 1 });
   });
 });

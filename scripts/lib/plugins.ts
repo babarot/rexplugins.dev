@@ -5,6 +5,8 @@ export const TOPIC = "rex-plugin";
 
 /** A repository as the GraphQL search query in github.ts asks for it. */
 export interface RepoNode {
+  /** GraphQL node ID: stays the same through a rename or a transfer. */
+  id: string;
   nameWithOwner: string;
   name: string;
   owner: { login: string; avatarUrl: string };
@@ -35,7 +37,7 @@ export function parseBlocklist(text: string): Set<string> {
   );
 }
 
-export function toPlugin(r: RepoNode): Plugin {
+export function toPlugin(r: RepoNode, recentStars: number | null): Plugin {
   const license = r.licenseInfo?.spdxId;
   return {
     id: r.nameWithOwner,
@@ -46,6 +48,7 @@ export function toPlugin(r: RepoNode): Plugin {
     url: r.url,
     homepage: r.homepageUrl || null,
     stars: r.stargazerCount,
+    recentStars,
     forks: r.forkCount,
     language: r.primaryLanguage ? { name: r.primaryLanguage.name, color: r.primaryLanguage.color } : null,
     license: license && license !== "NOASSERTION" ? license : null,
@@ -55,22 +58,20 @@ export function toPlugin(r: RepoNode): Plugin {
   };
 }
 
-/**
- * The plugins to list: each repository once, without forks, archived ones or
- * blocked ones, most stars first and then by name.
- */
-export function selectPlugins(nodes: readonly RepoNode[], blocked: ReadonlySet<string>): Plugin[] {
+/** The repositories to list: each once, without forks, archived ones or blocked ones. */
+export function listed(nodes: readonly RepoNode[], blocked: ReadonlySet<string>): RepoNode[] {
   const seen = new Set<string>();
-  const plugins: Plugin[] = [];
-  for (const r of nodes) {
+  return nodes.filter((r) => {
     const id = r.nameWithOwner.toLowerCase();
-    if (seen.has(id)) continue;
+    if (seen.has(id)) return false;
     seen.add(id);
-    if (r.isArchived || r.isFork) continue;
-    if (blocked.has(id) || blocked.has(r.owner.login.toLowerCase())) continue;
-    plugins.push(toPlugin(r));
-  }
-  return plugins.sort((a, b) => b.stars - a.stars || a.id.localeCompare(b.id));
+    return !r.isArchived && !r.isFork && !blocked.has(id) && !blocked.has(r.owner.login.toLowerCase());
+  });
+}
+
+/** The index entries for the repositories, most stars first and then by name. */
+export function toPlugins(repos: readonly RepoNode[], recentStars: (r: RepoNode) => number | null): Plugin[] {
+  return repos.map((r) => toPlugin(r, recentStars(r))).sort((a, b) => b.stars - a.stars || a.id.localeCompare(b.id));
 }
 
 export function buildIndex(plugins: Plugin[], now: Date): PluginIndex {

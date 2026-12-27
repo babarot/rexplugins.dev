@@ -13,6 +13,7 @@ export function plugin(overrides: Partial<Plugin> = {}): Plugin {
     url: `https://github.com/${owner}/${name}`,
     homepage: null,
     stars: 0,
+    recentStars: null,
     forks: 0,
     language: { name: "Lua", color: "#000080" },
     license: "MIT",

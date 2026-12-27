@@ -1,0 +1,65 @@
+name: Record stars
+
+# Writes the day's star counts to the data branch. Apart from pages.yml, so
+# that the job that can write to the repository neither installs packages nor
+# publishes the site, and a failure here does not hold the site back.
+on:
+  schedule:
+    - cron: "2,32 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: record-stars
+  cancel-in-progress: false
+
+jobs:
+  record:
+    # Not on a re-run: it would write today's record with the code of back then.
+    # The next scheduled run makes up for a failed one.
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: data
+          path: star-history
+          persist-credentials: false
+      # No package cache: this job must not run what another one stored.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      # Committed through the API, which refuses the write when the file is no
+      # longer the one read here. Then it is recorded again on top of the new one.
+      - name: Record and commit
+        working-directory: star-history
+        run: |
+          for _ in 1 2 3; do
+            node ../scripts/record-stars.ts --dir stars
+            file=$(git status --porcelain -- stars | cut -c4-)
+            if [ -z "$file" ]; then
+              echo "nothing new to record"
+              exit 0
+            fi
+            args=(-f branch=data -f message="Record $file" -f content="$(base64 < "$file" | tr -d '\n')")
+            if sha=$(git rev-parse --verify --quiet "HEAD:$file"); then args+=(-f sha="$sha"); fi
+            if gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/$file" "${args[@]}" --jq .commit.html_url; then
+              exit 0
+            fi
+            sleep 5
+            git fetch --quiet origin data
+            git checkout --quiet --force --detach FETCH_HEAD
+            git clean --quiet --force stars
+          done
+          exit 1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

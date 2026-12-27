@@ -3,39 +3,36 @@
  * Collects every public repository tagged with the GitHub topic "rex-plugin"
  * and writes the index.json that the site reads.
  *
- * Usage: node scripts/build-index.ts [--out public/index.json]
+ * Usage: node scripts/build-index.ts [--out public/index.json] [--history <dir>]
+ * --history: the stars directory of the data branch. Without it, recentStars is null.
  * Token: GITHUB_TOKEN, or `gh auth token` when it is unset.
  */
-import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { collect } from "./lib/github.ts";
-import { buildIndex, parseBlocklist, selectPlugins } from "./lib/plugins.ts";
+import { collectListed } from "./lib/collect.ts";
+import { isStale, parseRecord, recentStars, type StarHistory, utcDate, windowDates } from "./lib/history.ts";
+import { buildIndex, toPlugins } from "./lib/plugins.ts";
 
-const ROOT = resolve(import.meta.dirname, "..");
-/** No plugin predates Rex; searching from here covers them all. */
-const EPOCH = new Date("2020-01-01T00:00:00Z");
-
-function token(): string {
-  if (process.env.GITHUB_TOKEN) return process.env.GITHUB_TOKEN;
-  try {
-    return execFileSync("gh", ["auth", "token"], { encoding: "utf8" }).trim();
-  } catch {
-    throw new Error("set GITHUB_TOKEN or log in with `gh auth login`");
-  }
-}
-
-function blocklist(): Set<string> {
-  const path = resolve(ROOT, "blocklist.txt");
-  return existsSync(path) ? parseBlocklist(readFileSync(path, "utf8")) : new Set();
+function readHistory(dir: string, today: string): StarHistory {
+  if (!existsSync(dir)) throw new Error(`no star history at ${dir}`);
+  const days = windowDates(today).filter((day) => existsSync(join(dir, `${day}.json`)));
+  return new Map(days.map((day) => [day, parseRecord(readFileSync(join(dir, `${day}.json`), "utf8"))]));
 }
 
 async function main(): Promise<void> {
-  const { values } = parseArgs({ options: { out: { type: "string", default: "public/index.json" } } });
+  const { values } = parseArgs({
+    options: { out: { type: "string", default: "public/index.json" }, history: { type: "string" } },
+  });
   const out = resolve(values.out);
   const now = new Date();
-  const plugins = selectPlugins(await collect(token(), EPOCH, now), blocklist());
+  const today = utcDate(now);
+  const history = values.history ? readHistory(resolve(values.history), today) : null;
+  if (history && isStale(history, today)) {
+    // The form GitHub Actions shows on the run's page.
+    console.error("::warning::No star record for two days; check the Record stars workflow");
+  }
+  const plugins = toPlugins(await collectListed(now), (r) => (history ? recentStars(r, history, today) : null));
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, `${JSON.stringify(buildIndex(plugins, now), null, 2)}\n`);
   console.error(`wrote ${plugins.length} plugins to ${out}`);

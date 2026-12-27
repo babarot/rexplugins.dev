@@ -2,5 +2,6 @@
 node_modules/
 dist/
 public/index.json
+star-history/
 test-results/
 playwright-report/

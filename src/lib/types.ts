@@ -9,6 +9,8 @@ export interface Plugin {
   url: string;
   homepage: string | null;
   stars: number;
+  /** Stars gained in the last 7 days, newer ones counting for more; null without a star history. */
+  recentStars: number | null;
   forks: number;
   language: Language | null;
   license: string | null;

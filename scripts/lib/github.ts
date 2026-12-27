@@ -13,6 +13,7 @@ query($q: String!, $after: String) {
     pageInfo { hasNextPage endCursor }
     nodes {
       ... on Repository {
+        id
         nameWithOwner
         name
         owner { login avatarUrl }
